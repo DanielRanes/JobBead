@@ -1,0 +1,108 @@
+﻿@model JobSiteBEAD.Models.DB.Job
+
+@{
+    ViewData["Title"] = "Állás részletei";
+    Layout = "~/Views/Shared/User_L.cshtml";
+
+    var user = ViewBag.User as JobSiteBEAD.Models.DB.User;
+    bool isApplied = ViewBag.IsApplied ?? false;
+    bool isFav = ViewBag.IsFav ?? false;
+}
+
+<div class="container mt-4">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="display-6 text-primary">@Model.PositionName</h1>
+            <div>
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success fs-6">Aktív</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary fs-6">Inaktív</span>
+                }
+            </div>
+        </div>
+
+        <p class="text-muted"><strong>Kategória:</strong> @Model.CategoryNavigation?.Name | <strong>Dátum:</strong> @Model.Date.ToString("yyyy-MM-dd")</p>
+
+        <hr />
+
+        <div class="mb-3">
+            <h4>Munkaleírás</h4>
+            <p class="p-3 bg-light rounded">@Model.WorkDesc</p>
+        </div>
+
+        <div class="mb-3">
+            <h4>Cég bemutatása</h4>
+            <p class="p-3 bg-light rounded">@Model.CompanyDesc</p>
+        </div>
+
+        <div class="mb-3">
+            <h4>Elvárások</h4>
+            <p class="p-3 bg-light rounded">@Model.Expectations</p>
+        </div>
+
+        <div class="mb-3">
+            <h4>Juttatások</h4>
+            <p class="p-3 bg-light rounded">@Model.Benefs</p>
+        </div>
+
+        <hr />
+
+        <!-- 3 GOMB KEZELÉSE -->
+        <div class="d-flex flex-wrap gap-2 mt-4">
+
+            <!-- 1. Jelentkezés gomb -->
+            <form asp-action="ApplyForJob" asp-controller="UserFunction" method="post">
+                <input type="hidden" name="userId" value="@user?.Id" />
+                <input type="hidden" name="jobId" value="@Model.Id" />
+                @if (isApplied)
+                {
+                    <button type="submit" class="btn btn-secondary" disabled>Már jelentkeztél</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-success">Jelentkezés az állásra</button>
+                }
+            </form>
+
+            <!-- 2. Kedvencekbe rakás / törlés gomb -->
+            <form asp-action="ToggleFav" asp-controller="UserFunction" method="post">
+                <input type="hidden" name="userId" value="@user?.Id" />
+                <input type="hidden" name="jobId" value="@Model.Id" />
+                @if (isFav)
+                {
+                    <button type="submit" class="btn btn-outline-danger">Eltávolítás a kedvencekből</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-outline-warning text-dark">Kedvencekbe rakás</button>
+                }
+            </form>
+
+            <!-- 3. Mentés XML-be gomb -->
+            <form asp-action="ExportJobXml" asp-controller="UserFunction" method="post">
+                <input type="hidden" name="userId" value="@user?.Id" />
+                <input type="hidden" name="jobId" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-secondary">Mentés XML-be</button>
+            </form>
+
+        </div>
+    </div>
+
+    <div>
+        <a href="@Url.Action("UserMain", "UserNav", new { id = user?.Id })" class="btn btn-secondary">&larr; Vissza a főoldalra</a>
+    </div>
+</div>

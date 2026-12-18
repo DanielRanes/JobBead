@@ -1,0 +1,34 @@
+﻿@model JobSiteBEAD.Models.Login.RegistModel
+
+@{
+    ViewData["Title"] = "Regisztráció";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Regisztráció</h1>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-controller="RegistC" asp-action="Regist" method="post">
+        <div class="form-group mb-3">
+            <label>Felhasználónév (min 6 karakter, csak betűk)</label>
+            <input type="text" name="UserName" class="form-control" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Jelszó (8-20 karakter)</label>
+            <input type="password" name="Password" class="form-control" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Jelszó mégegyszer</label>
+            <input type="password" name="PasswordAgain" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Regisztráció</button>
+        <a class="btn btn-secondary" href="/LoginC/Login">Vissza</a>
+    </form>
+</div>

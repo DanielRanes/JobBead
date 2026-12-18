@@ -1,0 +1,98 @@
+﻿@model JobSiteBEAD.Models.DB.JobApplic
+
+@{
+    ViewData["Title"] = "Jelentkezés Részletei";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var admin = ViewBag.Admin as JobSiteBEAD.Models.DB.User;
+    var applicant = ViewBag.Applicant as JobSiteBEAD.Models.DB.User;
+
+    string statusText = "Döntésre vár";
+    string badgeClass = "bg-warning text-dark";
+
+    if (Model.Status == 2)
+    {
+        statusText = "Elfogadva";
+        badgeClass = "bg-success";
+    }
+    else if (Model.Status == 3)
+    {
+        statusText = "Elutasítva";
+        badgeClass = "bg-danger";
+    }
+}
+
+<div class="container mt-4">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="display-6 text-primary">Jelentkezés erre: @Model.Job?.PositionName</h1>
+            <div>
+                <span class="badge @badgeClass fs-6">@statusText</span>
+            </div>
+        </div>
+
+        <p class="text-muted">
+            <strong>Jelentkező:</strong> @(applicant != null ? applicant.UserName : "Ismeretlen") |
+            <strong>Jelentkezés ID:</strong> @Model.Id
+        </p>
+
+        <hr />
+
+        <h3 class="mb-3">A Jelentkező Önéletrajza (CV)</h3>
+
+        <div class="mb-3">
+            <h5>Elérhetőségek</h5>
+            <p class="p-3 bg-light rounded">@(Model.Cv?.Contacts ?? "Nincs megadva")</p>
+        </div>
+
+        <div class="mb-3">
+            <h5>Bemutatkozás</h5>
+            <p class="p-3 bg-light rounded">@(Model.Cv?.Introduction ?? "Nincs megadva")</p>
+        </div>
+
+        <div class="mb-3">
+            <h5>Szakmai Tapasztalat</h5>
+            <p class="p-3 bg-light rounded">@(Model.Cv?.Experience ?? "Nincs megadva")</p>
+        </div>
+
+        <div class="mb-3">
+            <h5>Tanulmányok</h5>
+            <p class="p-3 bg-light rounded">@(Model.Cv?.Education ?? "Nincs megadva")</p>
+        </div>
+
+        <hr />
+
+        <!-- ELKÖTELEZŐDÉSI / DÖNTÉSI GOMBOK -->
+        <div class="d-flex gap-3 mt-4">
+            <!-- Elfogadás gomb (Státusz = 2) -->
+            <form asp-action="UpdateApplicationStatus" asp-controller="AdminFunction" method="post">
+                <input type="hidden" name="adminId" value="@admin?.Id" />
+                <input type="hidden" name="aplicId" value="@Model.Id" />
+                <input type="hidden" name="status" value="2" />
+                <button type="submit" class="btn btn-success px-4 py-2">Elfogadás</button>
+            </form>
+
+            <!-- Elutasítás gomb (Státusz = 3) -->
+            <form asp-action="UpdateApplicationStatus" asp-controller="AdminFunction" method="post">
+                <input type="hidden" name="adminId" value="@admin?.Id" />
+                <input type="hidden" name="aplicId" value="@Model.Id" />
+                <input type="hidden" name="status" value="3" />
+                <button type="submit" class="btn btn-danger px-4 py-2">Elutasítás</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <a href="@Url.Action("ViewAplics", "AdminNav", new { id = admin?.Id })" class="btn btn-secondary">&larr; Vissza a jelentkezésekhez</a>
+    </div>
+</div>

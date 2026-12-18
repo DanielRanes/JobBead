@@ -1,0 +1,76 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Felhasználók Kezelése";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var users = ViewBag.Users as List<JobSiteBEAD.Models.DB.User>;
+}
+
+<div class="container mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <hr />
+
+    <div class="card p-4 shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Felhasználónév</th>
+                        <th>Rank (Jogosultság)</th>
+                        <th class="text-center">Művelet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (users != null && users.Any())
+                    {
+                        foreach (var u in users)
+                        {
+                            <tr>
+                                <td>@u.Id</td>
+                                <td><strong>@u.UserName</strong></td>
+                                <td>
+                                    @if (u.Rank == "Admin")
+                                    {
+                                        <span class="badge bg-danger">@u.Rank</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">@u.Rank</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("ModifyUser", "AdminNav", new { adminId = Model.Id, userId = u.Id })" class="btn btn-warning btn-sm">
+                                        Módosítás
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Nincsenek más felhasználók a rendszerben.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card p-4 shadow-sm border-danger mb-4">
+        <form asp-action="DeleteOwnAdminAccount" asp-controller="AdminFunction" method="post">
+            <input type="hidden" name="adminId" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger btn-lg w-100">Saját fiók törlése</button>
+        </form>
+    </div>
+</div>

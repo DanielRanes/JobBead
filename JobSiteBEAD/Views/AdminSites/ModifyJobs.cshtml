@@ -1,0 +1,130 @@
+﻿@model JobSiteBEAD.Models.DB.Job
+
+@{
+    ViewData["Title"] = "Állás Módosítása";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var admin = ViewBag.Admin as JobSiteBEAD.Models.DB.User;
+    var categories = ViewBag.Categories as List<JobSiteBEAD.Models.DB.Category>;
+}
+
+<div class="container mt-4">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="alert alert-secondary" role="alert">
+        <h1 class="display-5">Állás Módosítása vagy Törlése</h1>
+        <p class="lead">Admin ID: @admin?.Id | Állás ID: @Model.Id</p>
+    </div>
+
+    <hr />
+
+    <!-- MÓDOSÍTÓ ŰRLAP -->
+    <div class="card p-4 shadow-sm mb-4">
+        <form asp-action="UpdateJob" asp-controller="AdminFunction" method="post">
+            <input type="hidden" name="adminId" value="@admin?.Id" />
+            <input type="hidden" name="jobId" value="@Model.Id" />
+
+            <!-- Dátum -->
+            <div class="mb-3">
+                <label for="date" class="form-label">Dátum</label>
+                <input type="date" class="form-control" id="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" required />
+            </div>
+
+            <!-- Jelentkezési határidő (DueDate) -->
+            <div class="mb-3">
+                <label for="dueDate" class="form-label">Jelentkezési Határidő (DueDate)</label>
+                <input type="date" class="form-control" id="dueDate" name="dueDate" value="@Model.DueDate.ToString("yyyy-MM-dd")" required />
+            </div>
+
+            <!-- Kategória -->
+            <div class="mb-3">
+                <label for="category" class="form-label">Kategória</label>
+                <select class="form-select" id="category" name="category" required>
+                    <option value="">-- Válassz kategóriát --</option>
+                    @if (categories != null)
+                    {
+                        foreach (var cat in categories)
+                        {
+                            if (Model.Category == cat.Id)
+                            {
+                                <option value="@cat.Id" selected>@cat.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Pozíció neve -->
+            <div class="mb-3">
+                <label for="positionName" class="form-label">Pozíció neve</label>
+                <input type="text" class="form-control" id="positionName" name="positionName" maxlength="50" value="@Model.PositionName" required />
+            </div>
+
+            <!-- Munkaleírás -->
+            <div class="mb-3">
+                <label for="workDesc" class="form-label">Munkaleírás</label>
+                <textarea class="form-control" id="workDesc" name="workDesc" rows="3" required>@Model.WorkDesc</textarea>
+            </div>
+
+            <!-- Cég leírása -->
+            <div class="mb-3">
+                <label for="companyDesc" class="form-label">Cég bemutatása</label>
+                <textarea class="form-control" id="companyDesc" name="companyDesc" rows="3" required>@Model.CompanyDesc</textarea>
+            </div>
+
+            <!-- Elvárások -->
+            <div class="mb-3">
+                <label for="expectations" class="form-label">Elvárások</label>
+                <textarea class="form-control" id="expectations" name="expectations" rows="3" required>@Model.Expectations</textarea>
+            </div>
+
+            <!-- Juttatások -->
+            <div class="mb-3">
+                <label for="benefs" class="form-label">Juttatások</label>
+                <textarea class="form-control" id="benefs" name="benefs" rows="3" required>@Model.Benefs</textarea>
+            </div>
+
+            <!-- Státusz (Aktív) -->
+            <div class="mb-3">
+                <label for="isActive" class="form-label">Státusz (Aktív?)</label>
+                <select class="form-select" id="isActive" name="isActive" required>
+                    @if (Model.IsActive)
+                    {
+                        <option value="true" selected>Aktív (Látható)</option>
+                        <option value="false">Inaktív (Rejtett)</option>
+                    }
+                    else
+                    {
+                        <option value="true">Aktív (Látható)</option>
+                        <option value="false" selected>Inaktív (Rejtett)</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">Módosítások mentése</button>
+        </form>
+    </div>
+
+    <!-- TÖRLÉS GOMB (Külön formban, hogy ne kavarodjon össze a mentéssel) -->
+        <form asp-action="DeleteJob" asp-controller="AdminFunction" method="post" onsubmit="return confirm('Biztosan törölni szeretnéd ezt az állást?');">
+            <input type="hidden" name="adminId" value="@admin?.Id" />
+            <input type="hidden" name="jobId" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger w-100 py-2">Állás törlése</button>
+        </form>
+
+    <div>
+        <a href="@Url.Action("AdminMain", "AdminNav", new { id = admin?.Id })" class="btn btn-secondary">&larr; Vissza a főoldalra</a>
+    </div>
+</div>

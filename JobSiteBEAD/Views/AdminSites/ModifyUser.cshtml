@@ -1,0 +1,73 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Felhasználó Módosítása";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var admin = ViewBag.Admin as JobSiteBEAD.Models.DB.User;
+}
+
+<div class="container mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="alert alert-secondary" role="alert">
+        <h1 class="display-5">Felhasználó Módosítása</h1>
+        <p class="lead">Kiválasztott felhasználó ID: @Model.Id</p>
+    </div>
+
+    <hr />
+
+    <!-- MÓDOSÍTÓ ŰRLAP -->
+    <div class="card p-4 shadow-sm mb-4">
+        <form asp-action="UpdateUser" asp-controller="AdminFunction" method="post">
+            <input type="hidden" name="adminId" value="@admin?.Id" />
+            <input type="hidden" name="userId" value="@Model.Id" />
+
+            <div class="mb-3">
+                <label for="userName" class="form-label">Felhasználónév</label>
+                <input type="text" class="form-control" id="userName" name="userName" value="@Model.UserName" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="rank" class="form-label">Rank (Jogosultság)</label>
+                <select class="form-select" id="rank" name="rank" required>
+                    @if (Model.Rank == "Admin")
+                    {
+                        <option value="User">User</option>
+                        <option value="Admin" selected>Admin</option>
+                    }
+                    else
+                    {
+                        <option value="User" selected>User</option>
+                        <option value="Admin">Admin</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">Változtatások mentése</button>
+        </form>
+    </div>
+
+    <!-- TÖRLÉS KÁRTYA -->
+    <div class="card p-4 shadow-sm border-danger mb-4">
+        <h4 class="text-danger mb-3">Felhasználó törlése</h4>
+        <p class="text-muted">A törlés végleges, a felhasználó összes adata (önéletrajz, jelentkezések, kedvencek) törlődni fog.</p>
+
+        <form asp-action="DeleteUser" asp-controller="AdminFunction" method="post" onsubmit="return confirm('Biztosan véglegesen törölni szeretnéd ezt a felhasználót?');">
+            <input type="hidden" name="adminId" value="@admin?.Id" />
+            <input type="hidden" name="userId" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger w-100 py-2">Felhasználó Törlése</button>
+        </form>
+    </div>
+
+    <div>
+        <a href="@Url.Action("AllUsers", "AdminNav", new { id = admin?.Id })" class="btn btn-secondary">&larr; Vissza a felhasználókhoz</a>
+    </div>
+</div>

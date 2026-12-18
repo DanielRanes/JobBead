@@ -1,0 +1,76 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Admin Categories";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var categories = ViewBag.Categories as List<JobSiteBEAD.Models.DB.Category>;
+}
+
+<div class="container mt-4">
+
+    <!-- Hiba- és üzenetkezelő sáv -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Meglévő kategóriák listázása módosítási és törlési lehetőséggel -->
+    <h3 class="mb-3">Létező kategóriák</h3>
+    @if (categories != null && categories.Count > 0)
+    {
+        <div class="list-group mb-4">
+            @foreach (var cat in categories)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <!-- Módosító form minden egyes sorhoz -->
+                    <form asp-action="UpdateCategory" asp-controller="AdminFunction" method="post" class="d-flex align-items-center flex-grow-1 me-3">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="categoryId" value="@cat.Id" />
+
+                        <input type="text" name="newCategoryName" value="@cat.Name" class="form-control form-control-sm me-2" required />
+                        <button type="submit" class="btn btn-primary btn-sm text-nowrap">Módosítás</button>
+                    </form>
+
+                    <!-- Törlés gomb -->
+                    <form asp-action="DeleteCategory" asp-controller="AdminFunction" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="categoryId" value="@cat.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm text-nowrap">Törlés</button>
+                    </form>
+
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">Még nincsenek rögzített kategóriák.</div>
+    }
+
+    <!-- Új kategória hozzáadása űrlap -->
+    <div class="card p-4 shadow-sm mb-5">
+        <h4 class="mb-3">Új kategória felvétele</h4>
+        <form asp-action="AddCategory" asp-controller="AdminFunction" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="mb-3">
+                <label for="categoryName" class="form-label">Kategória neve</label>
+                <input type="text" class="form-control" id="categoryName" name="categoryName" required placeholder="Add meg az új kategória nevét...">
+            </div>
+
+            <button type="submit" class="btn btn-success">Hozzáadás</button>
+        </form>
+    </div>
+
+</div>

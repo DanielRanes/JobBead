@@ -1,0 +1,63 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Kedvenc Munkáim";
+    Layout = "~/Views/Shared/User_L.cshtml";
+
+    var favJobs = ViewBag.FavJobs as IEnumerable<dynamic>;
+}
+
+    <div class="card shadow-sm p-4">
+        <h3 class="mb-3">Elmentett Állások</h3>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Kategória</th>
+                        <th>Pozíció Neve</th>
+                        <th>Dátum</th>
+                        <th>Státusz</th>
+                        <th class="text-center">Művelet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (favJobs != null && favJobs.Any())
+                    {
+                        foreach (var job in favJobs)
+                        {
+                            <tr>
+                                <td>@job.Id</td>
+                                <td>@job.CategoryName</td>
+                                <td>@job.PositionName</td>
+                                <td>@job.Date.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    @if (job.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktív</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inaktív</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <!-- Megtekintés gomb, ami átvisz a ViewJob oldalra -->
+                                    <a href="@Url.Action("ViewJob", "UserNav", new { userId = Model.Id, jobId = job.Id })" class="btn btn-outline-primary btn-sm">
+                                        Megtekintés
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Még nincsenek kedvenc munkái mentve.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+   </div>

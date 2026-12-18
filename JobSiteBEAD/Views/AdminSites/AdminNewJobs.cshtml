@@ -1,0 +1,129 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Admin New Job";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var categories = ViewBag.Categories as List<JobSiteBEAD.Models.DB.Category>;
+}
+
+<div class="container mt-4">
+
+    <!-- Hiba- és sikerüzenetek kezelése -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    
+
+    <div class="card p-4 shadow-sm">
+        <form asp-action="AddJob" asp-controller="AdminFunction" method="post">
+            <!-- Átadjuk az admin ID-ját hidden mezőben, hogy a visszanavigálás ne vesszen el -->
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <!-- Dátum (létrehozás napja) -->
+            <div class="mb-3">
+                <label for="date" class="form-label">Dátum</label>
+                <input type="date" class="form-control" id="date" name="date" required value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <!-- Jelentkezési Határidő (DueDate) - Alapból Date + 1 hónap -->
+            <div class="mb-3">
+                <label for="dueDate" class="form-label">Jelentkezési Határidő (DueDate)</label>
+                <input type="date" class="form-control" id="dueDate" name="dueDate" required />
+            </div>
+
+            <!-- Kategória (görgethető / legördülő lista) -->
+            <div class="mb-3">
+                <label for="category" class="form-label">Kategória</label>
+                <select class="form-select" id="category" name="category" required>
+                    <option value="">-- Válassz kategóriát --</option>
+                    @if (categories != null)
+                    {
+                        foreach (var cat in categories)
+                        {
+                            <option value="@cat.Id">@cat.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Pozíció neve (max 50 karakter a tábla szerint) -->
+            <div class="mb-3">
+                <label for="positionName" class="form-label">Pozíció neve</label>
+                <input type="text" class="form-control" id="positionName" name="positionName" maxlength="50" required placeholder="Pl. Junior C# Fejlesztő" />
+            </div>
+
+            <!-- Munkaleírás -->
+            <div class="mb-3">
+                <label for="workDesc" class="form-label">Munkaleírás</label>
+                <textarea class="form-control" id="workDesc" maxlength="1000" name="workDesc" rows="3" required></textarea>
+            </div>
+
+            <!-- Cég leírása -->
+            <div class="mb-3">
+                <label for="companyDesc" class="form-label">Cég bemutatása</label>
+                <textarea class="form-control" id="companyDesc" maxlength="1000" name="companyDesc" rows="3" required></textarea>
+            </div>
+
+            <!-- Elvárások -->
+            <div class="mb-3">
+                <label for="expectations" class="form-label">Elvárások</label>
+                <textarea class="form-control" id="expectations" maxlength="1000" name="expectations" rows="3" required></textarea>
+            </div>
+
+            <!-- Juttatások -->
+            <div class="mb-3">
+                <label for="benefs" class="form-label">Juttatások</label>
+                <textarea class="form-control" id="benefs" maxlength="1000" name="benefs" rows="3" required></textarea>
+            </div>
+
+            <!-- Aktív-e (Görgethető / Választható: Igen / Nem) -->
+            <div class="mb-3">
+                <label for="isActive" class="form-label">Státusz (Aktív?)</label>
+                <select class="form-select" id="isActive" name="isActive" required>
+                    <option value="true">Aktív (Látható)</option>
+                    <option value="false">Inaktív (Rejtett)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 py-2">Állás mentése</button>
+        </form>
+    </div>
+</div>
+
+<!-- Kis JavaScript, ami automatikusan beállítja a DueDate-et a Date + 1 hónapra -->
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dateInput = document.getElementById("date");
+            const dueDateInput = document.getElementById("dueDate");
+
+            function updateDueDate() {
+                if (dateInput.value) {
+                    let selectedDate = new Date(dateInput.value);
+                    // Hozzáadunk 1 hónapot
+                    selectedDate.setMonth(selectedDate.getMonth() + 1);
+
+                    // Formázás YYYY-MM-DD formátumra az input számára
+                    let year = selectedDate.getFullYear();
+                    let month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                    let day = String(selectedDate.getDate()).padStart(2, '0');
+
+                    dueDateInput.value = `${year}-${month}-${day}`;
+                }
+            }
+
+            // Oldal betöltésekor kitölti az induló dátum alapján
+            updateDueDate();
+
+            // Ha az admin módosítja a Dátumot, a DueDate automatikusan frissül +1 hónapra
+            dateInput.addEventListener("change", updateDueDate);
+        });
+    </script>
+}

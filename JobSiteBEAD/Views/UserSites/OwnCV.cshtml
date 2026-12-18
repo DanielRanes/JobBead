@@ -1,0 +1,56 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Önéletrajz Szerkesztése";
+    Layout = "~/Views/Shared/User_L.cshtml"; // Igazítsd a saját User layoutodhoz
+}
+
+<div class="container mt-4">
+
+    <!-- Hiba- és sikerüzenetek kezelése -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card p-4 shadow-sm">
+        <!-- A kérés a UserFunctionController SaveCv akciójára fut be -->
+        <form asp-action="SaveCv" asp-controller="UserFunction" method="post">
+            <!-- Átadjuk a User ID-ját hidden mezőben -->
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <!-- Elérhetőségek -->
+            <div class="mb-3">
+                <label for="contacts" class="form-label">Elérhetőségek</label>
+                <textarea class="form-control" id="contacts" name="contacts" rows="2" maxlength="1000" placeholder="Pl. Email, telefonszám, cím...">@Model.Cv?.Contacts</textarea>
+            </div>
+
+            <!-- Bemutatkozás -->
+            <div class="mb-3">
+                <label for="introduction" class="form-label">Bemutatkozás</label>
+                <textarea class="form-control" id="introduction" name="introduction" rows="4" maxlength="1000" placeholder="Rövid szakmai bemutatkozás...">@Model.Cv?.Introduction</textarea>
+            </div>
+
+            <!-- Tapasztalat -->
+            <div class="mb-3">
+                <label for="experience" class="form-label">Szakmai Tapasztalat</label>
+                <textarea class="form-control" id="experience" name="experience" rows="4" maxlength="1000" placeholder="Eddigi munkahelyek, pozíciók...">@Model.Cv?.Experience</textarea>
+            </div>
+
+            <!-- Tanulmányok -->
+            <div class="mb-3">
+                <label for="education" class="form-label">Tanulmányok</label>
+                <textarea class="form-control" id="education" name="education" rows="4" maxlength="1000" placeholder="Iskolák, képzések...">@Model.Cv?.Education</textarea>
+            </div>
+
+            <!-- Mentés gomb -->
+            <button type="submit" class="btn btn-success w-100 py-2">Önéletrajz mentése</button>
+        </form>
+    </div>
+</div>
+
+

@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JobSiteBEAD</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/JobSiteBEAD.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <!-- User Navigációs Sáv -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-4">
+            <div class="container-fluid">
+                @{
+                    // Biztonságosan kinyerjük a felhasználót a ViewBag-ből vagy a Model-ből, típuskonfliktus nélkül
+                    var currentUser = ViewBag.User as JobSiteBEAD.Models.DB.User ?? (Model as JobSiteBEAD.Models.DB.User);
+                }
+
+                <!-- Logó / Márkanév: Kattintásra a UserMain oldalra visz az ID-val -->
+                <a class="navbar-brand" href="@Url.Action("UserMain", "UserNav", new { id = currentUser?.Id })">JobSiteBEAD</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar" aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-between" id="userNavbar">
+                    <!-- Bal oldali menüpontok (Főoldal, Önéletrajz) -->
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        @if (currentUser != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="@Url.Action("OwnCV", "UserNav", new { id = currentUser.Id })">Önéletrajzom</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="@Url.Action("OwnFavs", "UserNav", new { id = currentUser.Id })">Kedvenceim</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="@Url.Action("OwnMessages", "UserNav", new { id = currentUser.Id })">Saját jelentkezések</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Jobb oldali rész: Üdvözlés és Kijelentkezés -->
+                    <ul class="navbar-nav mb-2 mb-lg-0 align-items-center">
+                        @if (currentUser != null)
+                        {
+                            <li class="nav-item me-3">
+                                <span class="navbar-text fw-bold text-success">Üdvözlöm, @currentUser.UserName!</span>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="btn btn-outline-danger btn-sm" href="@Url.Action("Login", "LoginC")">Kijelentkezés</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Ide töltődik be az egyes nézetek (pl. UserMain, OwnCV, ViewJob) tartalma -->
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-4">
+        <div class="container py-2">
+            &copy; 2026 - JobSiteBEAD
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

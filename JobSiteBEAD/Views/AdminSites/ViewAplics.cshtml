@@ -1,0 +1,136 @@
+﻿@model JobSiteBEAD.Models.DB.User
+
+@{
+    ViewData["Title"] = "Beérkezett Jelentkezések";
+    Layout = "~/Views/Shared/Admin_L.cshtml";
+
+    var applications = ViewBag.Applications as IEnumerable<dynamic>;
+    string currentFilter = ViewBag.CurrentFilter as string ?? "all";
+}
+
+<div class="container mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-3" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-3" role="alert">@TempData["SuccessMessage"]</div>
+    }
+
+    <!-- SZŰRŐ SÁV -->
+    <div class="card shadow-sm p-3 mb-4">
+        <form method="get" asp-action="ViewAplics" asp-controller="AdminNav" class="row g-3 align-items-center">
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="col-auto">
+                <label for="filter" class="col-form-label fw-bold">Állás státusza:</label>
+            </div>
+            <div class="col-auto">
+                <select name="filter" id="filter" class="form-select">
+                    @if (currentFilter == "all")
+                    {
+                        <option value="all" selected>Összes</option>
+                    }
+                    else
+                    {
+                        <option value="all">Összes</option>
+                    }
+
+                    @if (currentFilter == "active")
+                    {
+                        <option value="active" selected>Aktív</option>
+                    }
+                    else
+                    {
+                        <option value="active">Aktív</option>
+                    }
+
+                    @if (currentFilter == "inactive")
+                    {
+                        <option value="inactive" selected>Inaktív</option>
+                    }
+                    else
+                    {
+                        <option value="inactive">Inaktív</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Szűrés</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm p-4">
+        <h3 class="mb-3">Jelentkezések Listája</h3>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Pozíció Neve</th>
+                        <th>Jelentkező Felhasználó</th>
+                        <th>Elérhetőségek</th>
+                        <th>Állás Státusza</th> <!-- Új oszlop fejléc -->
+                        <th>Jelentkezés Státusza</th>
+                        <th class="text-center">Művelet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (applications != null && applications.Any())
+                    {
+                        foreach (var app in applications)
+                        {
+                            string statusText = "Döntésre vár";
+                            string badgeClass = "bg-warning text-dark";
+
+                            if (app.Status == 2)
+                            {
+                                statusText = "Elfogadva";
+                                badgeClass = "bg-success";
+                            }
+                            else if (app.Status == 3)
+                            {
+                                statusText = "Elutasítva";
+                                badgeClass = "bg-danger";
+                            }
+
+                            <tr>
+                                <td>@app.Id</td>
+                                <td>@app.JobTitle</td>
+                                <td><strong>@app.UserName</strong></td>
+                                <td>@app.CvContacts</td>
+                                <td>
+                                    @if (app.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktív</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inaktív</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @badgeClass">@statusText</span>
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("OverviewAplic", "AdminNav", new { adminId = Model.Id, aplicId = app.Id })" class="btn btn-outline-primary btn-sm">
+                                        Megtekintés
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Jelenleg nincsenek a szűrésnek megfelelő jelentkezések.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

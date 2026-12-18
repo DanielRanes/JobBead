@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JobSiteBEAD Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+    <header>
+        @{
+            // Biztonságosan kinyerjük az admint a ViewBag-ből vagy a Model-ből, típuskonfliktus nélkül
+            var currentAdmin = ViewBag.Admin as JobSiteBEAD.Models.DB.User ?? (Model as JobSiteBEAD.Models.DB.User);
+        }
+
+        <!-- Admin Navigációs Sáv -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 border-bottom">
+            <div class="container-fluid">
+                <!-- Logó / Márkanév: Kattintásra az AdminMain oldalra visz az ID-val -->
+                <a class="navbar-brand" href="@Url.Action("AdminMain", "AdminNav", new { id = currentAdmin?.Id })">JobSiteBEAD</a>
+                <a class="navbar-brand" href="@Url.Action("AdminNewJobs", "AdminNav", new { id = currentAdmin?.Id })">Új Állások</a>
+                <a class="navbar-brand" href="@Url.Action("AdminCategories", "AdminNav", new { id = currentAdmin?.Id })">Kategóriák</a>
+                <a class="navbar-brand" href="@Url.Action("ViewAplics", "AdminNav", new { id = currentAdmin?.Id })">Jelentkezések</a>
+                <a class="navbar-brand" href="@Url.Action("AllUsers", "AdminNav", new { id = currentAdmin?.Id })">Felhasználók</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-end" id="adminNavbar">
+                    <ul class="navbar-nav mb-2 mb-lg-0 align-items-center">
+                        @if (currentAdmin != null)
+                        {
+                            <li class="nav-item me-3">
+                                <span class="navbar-text fw-bold text-warning">Üdvözlöm @currentAdmin.UserName!</span>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm" href="@Url.Action("Login", "LoginC")">Kijelentkezés</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Ide töltődik be az egyes admin nézetek tartalma -->
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

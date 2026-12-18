@@ -1,0 +1,29 @@
+﻿@model JobSiteBEAD.Models.Login.LoginModel
+
+@{
+    ViewData["Title"] = "Bejelentkezés";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Bejelentkezés</h1>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-controller="LoginC" asp-action="Login" method="post">
+        <div class="form-group mb-3">
+            <label>Felhasználónév</label>
+            <input type="text" name="UserName" class="form-control" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Jelszó</label>
+            <input type="password" name="Password" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Bejelentkezés</button>
+        <a class="btn btn-secondary" asp-controller="RegistC" asp-action="Regist">Regisztráció</a>
+    </form>
+</div>
